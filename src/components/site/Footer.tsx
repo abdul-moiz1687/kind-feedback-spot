@@ -7,7 +7,7 @@ import { CvModal } from "./CvModal";
 
 export function Footer() {
   return (
-    <footer className="relative border-t border-border bg-background/80 pt-14 backdrop-blur-[2px] md:pt-20">
+    <footer className="relative z-[1] border-t border-border bg-background/80 pt-14 backdrop-blur-[2px] md:pt-20">
       <div className="container-site">
         <Reveal className="grid gap-10 pb-12 md:grid-cols-[1.5fr_0.7fr_1fr] md:gap-12 md:pb-16">
           <div>

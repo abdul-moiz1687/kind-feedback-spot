@@ -75,7 +75,7 @@ export function Portfolio() {
       <AnimatedBackground />
       <CursorFollower />
       <Navbar />
-      <main id="main">
+      <main id="main" className="relative z-[1]">
         <section className="portfolio-hero relative isolate overflow-hidden border-b border-border">
           <div className="container-site relative flex flex-col justify-center pb-12 pt-36 md:pb-16 md:pt-40">
             <div className="flex flex-col gap-12 md:flex-row md:items-center md:justify-between md:gap-16">

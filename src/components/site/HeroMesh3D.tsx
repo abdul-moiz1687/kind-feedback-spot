@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { motion, useScroll, useTransform } from "motion/react";
+import { motion, useReducedMotion, useScroll, useSpring, useTransform } from "motion/react";
 
 type Point3D = { x: number; y: number; z: number };
 type ProjectedPoint = { x: number; y: number; depth: number };
@@ -64,10 +64,15 @@ const edges = Array.from(edgeMap.values());
 export function HeroMesh3D() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { scrollY } = useScroll();
-  const meshScale = useTransform(scrollY, [0, 500], [1, 0.72]);
-  const meshOpacity = useTransform(scrollY, [0, 500], [1, 0.15]);
-  const meshY = useTransform(scrollY, [0, 500], [0, 110]);
-  const meshRotate = useTransform(scrollY, [0, 500], [0, 35]);
+  const reduceMotion = useReducedMotion();
+  const dampedScrollY = useSpring(scrollY, { stiffness: 105, damping: 26, mass: 0.7 });
+  const heroScroll = useTransform(dampedScrollY, (value) => (reduceMotion ? 0 : value));
+  const meshScale = useTransform(heroScroll, [0, 500], [1, 0.72]);
+  const meshOpacity = useTransform(heroScroll, [0, 500], [1, 0.15]);
+  const meshY = useTransform(heroScroll, [0, 500], [0, 110]);
+  const meshRotate = useTransform(heroScroll, [0, 500], [0, 35]);
+  const meshRotateX = useTransform(heroScroll, [0, 500], [0, 12]);
+  const meshRotateY = useTransform(heroScroll, [0, 500], [0, -18]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -273,6 +278,9 @@ export function HeroMesh3D() {
         opacity: meshOpacity,
         y: meshY,
         rotateZ: meshRotate,
+        rotateX: meshRotateX,
+        rotateY: meshRotateY,
+        transformPerspective: 900,
       }}
     >
       <canvas ref={canvasRef} className="block h-full w-full" />

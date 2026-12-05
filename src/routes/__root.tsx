@@ -9,6 +9,7 @@ import {
   type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
+import Lenis from "lenis";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -80,7 +81,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Abdul Moiz — Portfolio" },
-      { name: "description", content: "The web development portfolio of Abdul Moiz, based in Karachi, Pakistan." },
+      {
+        name: "description",
+        content: "The web development portfolio of Abdul Moiz, based in Karachi, Pakistan.",
+      },
       { name: "author", content: "Abdul Moiz" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -93,7 +97,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap",
+      },
     ],
   }),
   shellComponent: RootShell,
@@ -119,6 +126,43 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+
+  useEffect(() => {
+    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let lenis: Lenis | null = null;
+    let frameId = 0;
+
+    const stop = () => {
+      cancelAnimationFrame(frameId);
+      frameId = 0;
+      lenis?.destroy();
+      lenis = null;
+    };
+
+    const start = () => {
+      if (motionPreference.matches || lenis) return;
+      const instance = new Lenis({ lerp: 0.08, smoothWheel: true });
+      lenis = instance;
+      const raf = (time: number) => {
+        if (lenis !== instance) return;
+        instance.raf(time);
+        frameId = requestAnimationFrame(raf);
+      };
+      frameId = requestAnimationFrame(raf);
+    };
+
+    const update = () => {
+      if (motionPreference.matches) stop();
+      else start();
+    };
+
+    update();
+    motionPreference.addEventListener("change", update);
+    return () => {
+      motionPreference.removeEventListener("change", update);
+      stop();
+    };
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>

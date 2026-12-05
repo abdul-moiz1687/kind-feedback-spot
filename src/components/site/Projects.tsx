@@ -1,8 +1,9 @@
 import { useState } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import { ArrowDown, ArrowUp, ArrowUpRight, Code2, ExternalLink, Github, Layers, ShoppingBag } from "lucide-react";
 import { projects } from "@/data/projects";
 import { Button } from "@/components/ui/button";
-import { Reveal, SectionHeader, ext } from "./ui";
+import { SectionHeader, ext } from "./ui";
 import shopco from "@/assets/projects/shopco.jpg";
 import maintainiq from "@/assets/projects/maintainiq.jpg";
 import timenest from "@/assets/projects/timenest.jpg";
@@ -31,6 +32,7 @@ const images: Record<string, string> = {
 export function Projects() {
   const [filter, setFilter] = useState<(typeof filters)[number]>("All");
   const [showAll, setShowAll] = useState(false);
+  const reduceMotion = useReducedMotion();
   const filteredProjects = projects.filter((p) => filter === "All" || p.type === filter);
   const visibleProjects = filter === "All" && !showAll ? filteredProjects.slice(0, 4) : filteredProjects;
 
@@ -48,7 +50,15 @@ export function Projects() {
               ? <img src={images[p.title]} alt={`${p.title} website screenshot`} loading="lazy" className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105" />
               : <div className="flex h-full flex-col justify-between p-6"><div className="flex items-center justify-between text-muted-foreground"><span className="font-mono text-xs">PROJECT / {projectNumber}</span>{p.type === "Backend" ? <Code2 size={24} /> : p.subtitle.toLowerCase().includes("commerce") || p.subtitle.includes("Store") ? <ShoppingBag size={24} /> : <Layers size={24} />}</div><div><p className="font-display text-3xl font-semibold text-foreground">{p.title}</p><p className="mt-2 text-sm text-muted-foreground">{p.subtitle}</p></div><div className="h-px bg-primary/50" /></div>;
             return (
-            <Reveal key={p.title} delay={Math.min(i * 0.04, 0.15)} className="h-full">
+            <motion.div
+              key={p.title}
+              initial={reduceMotion ? false : { opacity: 0, y: 55, rotateX: 18, scale: 0.94 }}
+              whileInView={{ opacity: 1, y: 0, rotateX: 0, scale: 1 }}
+              viewport={{ once: true, amount: 0.12 }}
+              transition={{ duration: reduceMotion ? 0 : 0.7, delay: reduceMotion ? 0 : Math.min(i * 0.05, 0.18), ease: [0.16, 1, 0.3, 1] }}
+              style={{ transformPerspective: 1000 }}
+              className="h-full"
+            >
               <article
                 className="project-card group relative flex h-full flex-col overflow-hidden rounded-lg border border-border bg-card"
                 onMouseMove={(event) => {
@@ -75,7 +85,7 @@ export function Projects() {
                 <ul className="mb-6 mt-5 flex flex-wrap gap-2">{p.tech.map((t) => <li key={t} className="rounded border border-border bg-surface px-2 py-1 font-mono text-[10px] text-muted-foreground">{t}</li>)}</ul>
                 <div className="mt-auto flex items-center justify-between gap-2 border-t border-border pt-4">{p.url ? <Button asChild variant="ghost" className="h-9 px-0 text-foreground hover:bg-transparent hover:text-primary"><a href={p.url} {...ext}>View project<ExternalLink size={15} /></a></Button> : p.repo ? <Button asChild variant="ghost" className="h-9 px-0 text-foreground hover:bg-transparent hover:text-primary"><a href={p.repo} {...ext}><Github size={15} />View source</a></Button> : null}{p.url && p.repo && <Button asChild variant="outline" size="icon"><a href={p.repo} {...ext} aria-label={`${p.title} source code`}><Github size={16} /></a></Button>}</div></div>
               </article>
-            </Reveal>
+            </motion.div>
           );})}
         </div>
         {filter === "All" && <div className="mt-10 flex justify-center">

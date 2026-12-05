@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { motion, useScroll, useTransform } from "motion/react";
 
 type Point3D = { x: number; y: number; z: number };
 type ProjectedPoint = { x: number; y: number; depth: number };
@@ -62,6 +63,11 @@ const edges = Array.from(edgeMap.values());
 
 export function HeroMesh3D() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const { scrollY } = useScroll();
+  const meshScale = useTransform(scrollY, [0, 500], [1, 0.72]);
+  const meshOpacity = useTransform(scrollY, [0, 500], [1, 0.15]);
+  const meshY = useTransform(scrollY, [0, 500], [0, 110]);
+  const meshRotate = useTransform(scrollY, [0, 500], [0, 35]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -259,8 +265,17 @@ export function HeroMesh3D() {
   }, []);
 
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute -inset-16 z-0">
+    <motion.div
+      aria-hidden="true"
+      className="pointer-events-none absolute -inset-16 z-0"
+      style={{
+        scale: meshScale,
+        opacity: meshOpacity,
+        y: meshY,
+        rotateZ: meshRotate,
+      }}
+    >
       <canvas ref={canvasRef} className="block h-full w-full" />
-    </div>
+    </motion.div>
   );
 }
